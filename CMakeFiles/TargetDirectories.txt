@@ -1,0 +1,3 @@
+/home/ptzxtt/Documents/labs/zenos/build/CMakeFiles/zenos.dir
+/home/ptzxtt/Documents/labs/zenos/build/CMakeFiles/edit_cache.dir
+/home/ptzxtt/Documents/labs/zenos/build/CMakeFiles/rebuild_cache.dir

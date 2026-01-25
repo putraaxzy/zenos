@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/zenos.dir/src/main.cpp.o CMakeFiles/zenos.dir/src/physics.cpp.o CMakeFiles/zenos.dir/src/renderer.cpp.o -o zenos  /usr/lib/x86_64-linux-gnu/libOpenGL.so /usr/lib/x86_64-linux-gnu/libGLX.so /usr/lib/x86_64-linux-gnu/libGLU.so /usr/lib/x86_64-linux-gnu/libglut.so 
