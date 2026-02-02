@@ -7,6 +7,9 @@ Physics physicsEngine;
 Renderer renderer;
 GameState currentState;
 
+// untuk trigger impact effects
+bool prevImpactState = false;
+
 // mouse
 int lastMouseX = 0, lastMouseY = 0;
 bool isLeftButtonDown = false;
@@ -15,6 +18,16 @@ bool isRightButtonDown = false;
 // update loop ~60fps
 void updateCallback(int value) {
     physicsEngine.update(currentState);
+    
+    // Check for impact transition to trigger effects
+    if (currentState.isImpact && !prevImpactState) {
+        // Trigger all impact effects
+        renderer.triggerImpactFlash();
+        renderer.triggerCameraShake(3.0f);
+        renderer.triggerExplosion(0.0f, 1.0f, currentState.objectZ);
+        renderer.triggerShockwave(0.0f, 1.0f, currentState.objectZ);
+    }
+    prevImpactState = currentState.isImpact;
     
     glutPostRedisplay();
     glutTimerFunc(16, updateCallback, 0);
@@ -32,12 +45,30 @@ void resizeCallback(int w, int h) {
 // keyboard input
 void keyboardCallback(unsigned char key, int x, int y) {
     switch(key) {
-        case 32:
+        case 32: // SPACE
             currentState.isInfinityActive = !currentState.isInfinityActive;
             break;
         case 'r':
         case 'R':
             physicsEngine.reset(currentState);
+            prevImpactState = false;
+            break;
+        case 'c':
+        case 'C':
+            renderer.resetCamera();
+            break;
+        case '1':
+            renderer.setCameraMode(CAM_FREE);
+            break;
+        case '2':
+            renderer.setCameraMode(CAM_FOLLOW);
+            break;
+        case '3':
+            renderer.setCameraMode(CAM_AUTO_ORBIT);
+            break;
+        case 'p':
+        case 'P':
+            currentState.isPaused = !currentState.isPaused;
             break;
         case 27: // ESC
             exit(0);
@@ -101,9 +132,9 @@ void mouseMotionCallback(int x, int y) {
 int main(int argc, char** argv) {
     // setup window
     glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
-    glutInitWindowSize(1024, 768);
-    glutCreateWindow("Zeno's Paradox - Modular Version");
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH | GLUT_ALPHA);
+    glutInitWindowSize(1280, 720);
+    glutCreateWindow("Zeno's Paradox - Infinity Visualization");
 
     // init opengl
     renderer.init();

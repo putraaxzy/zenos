@@ -26,13 +26,50 @@ cmake .. && make
 
 ## Kontrol
 
-- **Spasi** - nyalain/matiin infinity
-- **R** - reset ulang posisi cube
-- **Scroll** - zoom in/out
-- **Drag kiri** - muter kamera keliling
-- **Drag kanan** - geser kamera
-- **Arrow keys** - geser kamera juga
-- **ESC** - cabut
+### Simulasi
+| Key | Fungsi |
+|-----|--------|
+| **Spasi** | Nyalain/matiin infinity |
+| **R** | Reset ulang posisi cube |
+| **P** | Pause/resume simulasi |
+| **ESC** | Cabut |
+
+### Kamera
+| Key | Fungsi |
+|-----|--------|
+| **1** | Mode FREE - kontrol manual |
+| **2** | Mode FOLLOW - track projectile |
+| **3** | Mode AUTO-ORBIT - orbit otomatis |
+| **C** | Reset kamera ke default |
+| **Scroll** | Zoom in/out |
+| **Drag kiri** | Rotasi kamera keliling |
+| **Drag kanan** | Geser kamera |
+| **Arrow keys** | Geser kamera juga |
+
+## Visual Effects
+
+Program ini dilengkapi efek visual yang bikin makin immersive:
+
+**Barrier Effects:**
+- **Particle System** - Partikel mengambang di sekitar barrier
+- **Energy Rings** - Ring energi expanding saat infinity aktif
+- **Aura Rings** - Hexagonal rings yang rotating
+
+**Projectile Effects:**
+- **Energy Trail** - Jejak energi fading di belakang projectile
+- **Glow Effect** - Soft glow di sekeliling Gojo body
+
+**Impact Effects (Enhanced!):**
+- **Explosion Particles** - Debris beterbangan dengan physics (gravity + bounce)
+- **Shockwave Rings** - Multiple expanding rings dari titik impact
+- **Flying Sparks** - Percikan api dengan trailing lines
+- **Explosion Glow** - Glowing sphere yang expanding dan fade
+- **Radial Flash** - Flash effect dengan gradient dari center screen
+- **Camera Shake** - Screen shake intensif saat impact
+
+**Camera System:**
+- **Smooth Interpolation** - Gerakan kamera pake lerp
+- **3 Camera Modes** - Free, Follow, Auto-orbit
 
 ## Struktur Project
 
@@ -41,11 +78,11 @@ zenos/
 ├── CMakeLists.txt        # config cmake
 ├── include/
 │   ├── physics.h         # struct GameState, class Physics
-│   └── renderer.h        # class Renderer, state kamera
+│   └── renderer.h        # class Renderer, camera modes, effects
 └── src/
     ├── main.cpp          # setup GLUT, callbacks input
     ├── physics.cpp       # update posisi, math zeno
-    └── renderer.cpp      # render OpenGL, texture, HUD
+    └── renderer.cpp      # render OpenGL, effects, camera system
 ```
 
 ## Penjelasan Tiap File
@@ -59,6 +96,29 @@ Nyimpen semua data simulasi:
 - `zenoSteps` - udah berapa kali iterasi
 - `totalTraveled` - total jarak yg udah ditempuh
 - `currentVelocity` - kecepatan frame ini
+
+### Camera System (renderer.h)
+
+3 mode kamera tersedia:
+- `CAM_FREE` - User control penuh (default)
+- `CAM_FOLLOW` - Otomatis track projectile
+- `CAM_AUTO_ORBIT` - Orbit otomatis keliling scene
+
+Features:
+- Smooth interpolation pake lerp
+- Camera shake saat impact
+- Spherical coordinates untuk rotation
+
+### Effects System (renderer.cpp)
+
+| Effect | Teknik |
+|--------|--------|
+| Barrier Particles | Point sprites + additive blending |
+| Energy Trail | Line strip + vertex alpha fade |
+| Glow | Multiple layered spheres + additive blend |
+| Distortion Rings | Line loops + pulsating animation |
+| Impact Flash | Fullscreen quad + fade decay |
+| Aura Rings | Rotating hex patterns |
 
 ### Physics::update (physics.cpp)
 
@@ -81,50 +141,19 @@ else {
 
 Safe distance = 3.1 (radius barrier 2.5 + radius object 0.6). Jadi cube berhenti sebelum masuk barrier.
 
-### Renderer (renderer.cpp)
-
-Pake OpenGL fixed-function (bukan shader modern). Ada beberapa bagian:
-
-**Texture Generation**
-- Gojo: sphere biru + wave pattern, keliatan kayak energy
-- Barrier: ripple effect, transparan
-- Projectile: texture lava, oranye kemerahan
-
-Semua texture 256x256, di-generate pas init pake math (sin, cos, noise).
-
-**Camera**
-- Spherical coordinates: distance, angleX, angleY
-- Bisa rotate (drag kiri), pan (drag kanan), zoom (scroll)
-- Default view: jarak 20, sudut 30° x 45°
-
-**Render Order**
-1. Grid lantai
-2. Gojo body (opaque, render duluan)
-3. Projectile cube (opaque)
-4. Barrier sphere (transparan, render terakhir biar blend bener)
-5. HUD 2D di atas semuanya
-
-**Transparan Trick**
-Barrier pake `glDepthMask(GL_FALSE)` biar ga nulis ke depth buffer. Jadi object di belakangnya tetep keliatan tembus.
-
-### main.cpp
-
-Setup standar GLUT:
-- Bikin window 1024x768
-- Register callback (display, resize, keyboard, mouse)
-- Timer 16ms buat ~60 FPS
-- Main loop
-
 ## HUD Info
 
 Pas jalan, di kiri bawah ada info:
+- Camera mode (FREE/FOLLOW/AUTO-ORBIT)
 - Status infinity (aktif/non-aktif, warna ijo/abu)
 - Jarak total ke gojo
 - Sisa jarak ke barrier (converge ke 0)
 - Velocity sekarang (makin kecil)
 - Jumlah steps/iterasi
 
-Kalo infinity mati dan nabrak, muncul "IMPACT DETECTED" warna merah.
+Di kanan atas ada kontrol hints.
+
+Kalo infinity mati dan nabrak, muncul "IMPACT DETECTED" warna merah + flash effect.
 
 ## Angka-angka
 
@@ -138,6 +167,8 @@ Kalo infinity mati dan nabrak, muncul "IMPACT DETECTED" warna merah.
 | Zeno fraction | 5% |
 | Normal velocity | 0.2/frame |
 | Texture size | 256x256 |
+| Max particles | 200 |
+| Max trail points | 30 |
 | Target FPS | 60 |
 
 ## Dependencies
